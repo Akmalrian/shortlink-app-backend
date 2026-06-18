@@ -1,93 +1,294 @@
-# E-Wallet App - Frontend
+# 🔗 ShortLink Backend API
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue)](https://opensource.org/license/mit)
-<br>
-Frontend Project for E-wallet exercise by Akmal Oktarian Koda batch 7 Fullstack Web Developer
+RESTful API untuk aplikasi URL Shortener yang dibangun menggunakan Golang, PostgreSQL, dan Redis.
 
-## Technologies Used
+Aplikasi ini memungkinkan pengguna untuk:
 
-- [![React](https://img.shields.io/badge/React-19.2.4-blue?logo=react&logoColor=white)](https://react.dev/)
-- [![Vite](https://img.shields.io/badge/Vite-8.0.14-purple?logo=vite&logoColor=white)](https://vitejs.dev/)
-- [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.2.2-06B6D4?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-- [![Redux](https://img.shields.io/badge/Redux_Persist-6.0.0-764ABC?logo=redux&logoColor=white)](https://redux-toolkit.js.org/)
-- [![Nginx](https://img.shields.io/badge/Nginx-Stable_Alpine-009639?logo=nginx&logoColor=white)](https://nginx.org/)
-- [![Docker](https://img.shields.io/badge/Docker-29.5.2-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+- Register dan Login
+- Membuat Short URL
+- Menggunakan Custom Slug
+- Mengelola URL yang dimiliki
+- Logout dengan JWT Blacklist menggunakan Redis
 
-## Features
-- Mobile-First Responsive UI
-- User Authentication (Login, Logout, Create PIN)
-- Interactive Dashboard (Balance, Transaction History)
-- Fund Transfer & Top Up Interfaces
-- Profile Management
-- Dockerized & CI/CD Ready (GitHub Container Registry)
+---
 
-## Usage Instruction
+## 🛠 Tech Stack
 
-### Environment Setup
+### Backend
 
-1. Create your environment file on the root directory named `.env`
+- Golang
+- Gin Framework
+- PostgreSQL
+- Redis
+- JWT Authentication
+- Swagger
 
-```env
-# Gunakan relative path jika menggunakan Nginx Reverse Proxy
-VITE_API_URL=/ewallet
+### DevOps
+
+- Docker
+- Docker Compose
+
+---
+
+## 📂 Project Structure
+
+```text
+shortlink-backend/
+│
+├── cmd/
+│   └── main.go
+│
+├── db/
+│   ├── migrations/
+│   └── seeds/
+│
+├── docs/
+│
+├── internal/
+│   ├── config/
+│   ├── controller/
+│   ├── dto/
+│   ├── middleware/
+│   ├── model/
+│   ├── repository/
+│   ├── router/
+│   ├── service/
+│   └── utils/
+│
+├── pkg/
+│
+├── docker-compose.yml
+├── redis.conf
+├── .env.example
+├── go.mod
+├── go.sum
+└── README.md
 ```
 
-### Running the Application (Local Development)
+---
 
-1. Clone this repository
+## 🚀 Getting Started
+
+### Prerequisites
+
+Pastikan telah terinstall:
+
+- Git
+- Go 1.23+
+- Docker
+- Docker Compose
+
+Cek versi:
 
 ```bash
-$ git clone https://github.com/Akmalrian/E-Wallet-Frontend.git
+git --version
+go version
+docker --version
+docker compose version
 ```
 
-2. Install dependency
+---
+
+## 1. Clone Repository
 
 ```bash
-$ npm install
+git clone https://github.com/akmalrian/shortlink-app-backend.git
+
+cd shortlink-backend
 ```
 
-3. Run the development server
+---
+
+## 2. Install Dependencies
 
 ```bash
-$ npm run dev
+go mod tidy
 ```
 
-### Running with Docker (Production Ready)
+---
 
-1. Make sure Docker is running on your machine.
-2. Build and start the container on port 200:
+## 3. Setup Environment Variables
+
+Copy file environment:
 
 ```bash
-$ docker compose up -d
+cp .env.example .env
 ```
 
-## Routes (Frontend Views)
+Sesuaikan konfigurasi jika diperlukan.
 
-| Path            | Description              |
-| --------------- | ------------------------ |
-| `/`             | Login Page               |
-| `/dashboard`    | Main Dashboard & Balance |
-| `/transfer`     | Transfer Fund Page       |
-| `/transfer/:id` | Transfer Detail Page     |
-| `/topup`        | Top Up Balance Page      |
-| `/profile`      | User Profile & Settings  |
+---
 
-## Changelog
-| Version | Description |
-| ---------- | ------------|
-| latest | add feature by [akmalrian](https://github.com/Akmalrian)|
+## 4. Start PostgreSQL & Redis
 
-## How to Contribute
+Project menggunakan Docker Compose untuk menjalankan:
 
-- Fork this repository
-- Create your changes
-- Commit your changes (Please strictly follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) standard: `feat:`, `fix:`, `chore:`, `docs:`)
-- Push to the branch
-- Open a Pull Request
+- PostgreSQL
+- Redis
 
-## License
+Jalankan:
 
-This project is licensed under the MIT License
+```bash
+docker compose up -d
+```
 
-## RELATED PROJECT
-[Backend E-Wallet](https://github.com/Akmalrian/E-Wallet-Backend.git)
+Cek container:
+
+```bash
+docker ps
+```
+
+---
+
+## 5. Run Application
+
+```bash
+go run cmd/main.go
+```
+
+Server akan berjalan pada:
+
+```text
+http://localhost:8080
+```
+
+---
+
+## API Documentation
+
+Swagger tersedia pada:
+
+```text
+http://localhost:8080/swagger/index.html
+```
+
+Generate ulang dokumentasi Swagger:
+
+```bash
+swag init -g cmd/main.go
+```
+
+---
+
+## API Endpoints
+
+### Authentication
+
+| Method | Endpoint |
+|----------|----------|
+| POST | `/api/auth/register` |
+| POST | `/api/auth/login` |
+| DELETE | `/api/auth/logout` |
+
+### Link Management
+
+| Method | Endpoint |
+|----------|----------|
+| POST | `/api/links` |
+| GET | `/api/links` |
+| DELETE | `/api/links/:id` |
+
+### Redirect
+
+| Method | Endpoint |
+|----------|----------|
+| GET | `/:slug` |
+
+---
+
+## Example Request
+
+### Create Short Link
+
+```http
+POST /api/links
+```
+
+Header:
+
+```text
+Authorization: Bearer <token>
+```
+
+Body:
+
+```json
+{
+  "original_url": "https://github.com",
+  "custom_slug": "github"
+}
+```
+
+Response:
+
+```json
+{
+  "status": "success",
+  "data": {
+    "slug": "github",
+    "short_url": "http://localhost:8080/github"
+  }
+}
+```
+
+---
+
+## Design Decisions
+
+### Layered Architecture
+
+Project dipisahkan menjadi beberapa layer:
+
+```text
+Controller
+    ↓
+Service
+    ↓
+Repository
+    ↓
+Database
+```
+
+Tujuannya agar kode lebih mudah dipelihara dan dikembangkan.
+
+### Database Transaction
+
+Database transaction digunakan pada proses yang membutuhkan konsistensi data sehingga tidak terjadi partial write ketika terjadi error.
+
+### Redis Blacklist
+
+Saat user logout, JWT akan disimpan ke Redis hingga masa berlaku token berakhir. Middleware akan memeriksa Redis sebelum mengizinkan akses endpoint yang dilindungi.
+
+### Soft Delete
+
+Link tidak langsung dihapus permanen sehingga histori data tetap dapat dipertahankan.
+
+---
+
+## Running Tests
+
+Menjalankan seluruh unit test:
+
+```bash
+go test ./...
+```
+
+Coverage:
+
+```bash
+go test ./... -cover
+```
+
+---
+
+## BY
+
+**Akmal Oktarian**
+
+GitHub: https://github.com/akmalrian
+
+---
+
+## 📄 License
+
+This project is intended for educational and portfolio purposes.
