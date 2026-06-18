@@ -2,6 +2,7 @@ package config
 
 import (
 	"context"
+	"fmt"
 	"os"
 
 	"github.com/redis/go-redis/v9"
@@ -9,13 +10,15 @@ import (
 
 func ConnectRedis() (*redis.Client, error) {
 	rdb := redis.NewClient(&redis.Options{
-		Addr:     os.Getenv("RDB_ADDR"),
-		Username: os.Getenv("RDB_USER"),
-		Password: os.Getenv("RDB_PASS"),
+		Addr:     fmt.Sprintf("%s:%s", os.Getenv("REDIS_HOST"), os.Getenv("REDIS_PORT")),
+		Username: os.Getenv("REDIS_USERNAME"),
+		Password: os.Getenv("REDIS_PASSWORD"),
+		DB:       0,
 	})
 
 	if err := rdb.Ping(context.Background()).Err(); err != nil {
 		return nil, err
 	}
+
 	return rdb, nil
 }

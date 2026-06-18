@@ -93,8 +93,8 @@ func (as *AuthService) Login(ctx context.Context, req dto.LoginRequest) (dto.Log
 	}, nil
 }
 
-// Logout blacklist-kan token di Redis sampai sisa waktu expired-nya habis sendiri,
-// jadi entry Redis otomatis "hilang" pas tokennya juga sudah nggak valid.
+// Logout: blacklist token pakai cache generik, TTL disamakan sama sisa umur token-nya
+// (jadi key di Redis otomatis hilang pas tokennya sendiri sudah expired).
 func (as *AuthService) Logout(ctx context.Context, tokenString string) error {
 	claims := &pkg.Claims{}
 	validClaims, err := claims.VerifyJWT(tokenString)
@@ -107,5 +107,6 @@ func (as *AuthService) Logout(ctx context.Context, tokenString string) error {
 		return nil
 	}
 
-	return cache.SaveToBlacklist(ctx, as.rdb, tokenString, ttl)
+	cache.Set(ctx, as.rdb, "blacklist:"+tokenString, true, ttl)
+	return nil
 }

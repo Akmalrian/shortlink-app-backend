@@ -24,13 +24,8 @@ func JWTAuth(rdb *redis.Client) gin.HandlerFunc {
 
 		tokenString := strings.TrimPrefix(authHeader, "Bearer ")
 
-		blacklisted, err := cache.IsBlacklisted(ctx.Request.Context(), rdb, tokenString)
-		if err != nil {
-			response.Error(ctx, http.StatusInternalServerError, apperror.ErrInternalServer.Error())
-			ctx.Abort()
-			return
-		}
-		if blacklisted {
+		var isBlacklisted bool
+		if cache.Get(ctx.Request.Context(), rdb, "blacklist:"+tokenString, &isBlacklisted) && isBlacklisted {
 			response.Error(ctx, http.StatusUnauthorized, "token has been revoked, please login again")
 			ctx.Abort()
 			return

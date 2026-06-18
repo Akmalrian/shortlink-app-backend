@@ -1,34 +1,29 @@
 package router
 
 import (
-	"shortlink-app-backend/internal/controller"
+	"net/http"
+
 	"shortlink-app-backend/internal/middleware"
+	"shortlink-app-backend/internal/response"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
-	swaggerFiles "github.com/swaggo/files"
-	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
-type Controllers struct {
-	AuthController *controller.AuthController
-	LinkController *controller.LinkController
-}
+func InitRouter(router *gin.Engine, db *pgxpool.Pool, rdb *redis.Client, baseURL string) {
+	// middleware global
+	router.Use(middleware.CORSMiddleware)
 
-func SetupRouter(controllers *Controllers, rdb *redis.Client) *gin.Engine {
-	r := gin.Default()
-	r.Use(middleware.CORS())
+	routeApi := router.Group("/api")
+	AuthRouter(routeApi, db, rdb)
+	linkController := LinkRouter(routeApi, db, rdb, baseURL)
 
-	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+	// Public redirect, di luar /api sesuai requirement: GET /{slug}
+	router.GET("/:slug", linkController.RedirectToOriginal)
 
-	// Public redirect, di luar /api sesuai spesifikasi: GET /{slug}
-	r.GET("/:slug", controllers.LinkController.RedirectToOriginal)
-
-	api := r.Group("/api")
-	{
-		RegisterAuthRoutes(api, controllers.AuthController, rdb)
-		RegisterLinkRoutes(api, controllers.LinkController, rdb)
-	}
-
-	return r
+	// fallback
+	router.NoRoute(func(ctx *gin.Context) {
+		response.Error(ctx, http.StatusNotFound, "route not found")
+	})
 }

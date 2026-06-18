@@ -1,55 +1,67 @@
-// @title           ShortLink API
-// @version         1.0
-// @description     URL shortener backend service built with Go, Gin, pgxpool, PostgreSQL, and Redis.
-// @host            localhost:8080
-// @BasePath        /api
-//
-// @securityDefinitions.apikey  ApiKeyAuth
-// @in                          header
-// @name                        Authorization
-// @description                 Type "Bearer" followed by a space and the JWT access token.
 package main
 
 import (
+	"fmt"
 	"log"
+	"os"
 
-	_ "shortlink-app-backend/docs"
+	"shortlink-app-backend/docs"
 	"shortlink-app-backend/internal/config"
-	"shortlink-app-backend/internal/controller"
-	"shortlink-app-backend/internal/repository"
 	"shortlink-app-backend/internal/router"
-	"shortlink-app-backend/internal/service"
+
+	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
+// @title						ShortLink API
+// @version						1.0
+// @description					Backend URL shortener dengan Gin, pgxpool, dan Redis
+
+// @license.name				MIT
+
+// @host						localhost:8080
+// @BasePath					/api
+
+// @securityDefinitions.apikey  ApiKeyAuth
+// @in                          header
+// @name                        Authorization
+// @description                 Masukkan token dengan format: Bearer <token>
+
 func main() {
-	cfg := config.LoadConfig()
+	if err := godotenv.Load(); err != nil {
+		log.Printf("Error loading env. \ncause: %s", err.Error())
+	}
 
-	db := config.NewDBPool(cfg)
+	app := gin.Default()
+
+	// Koneksi database
+	db, err := config.ConnectPsql()
+	if err != nil {
+		log.Fatalf("DB connection error. \ncause: %s", err.Error())
+	}
 	defer db.Close()
+	log.Println("DB Connected")
 
+	// Koneksi Redis
 	rdb, err := config.ConnectRedis()
 	if err != nil {
-		log.Fatalf("config: unable to connect to redis: %v", err)
+		log.Printf("Redis connection error. \ncause: %s", err.Error())
+		return
 	}
 	defer rdb.Close()
+	log.Println("Redis Connected")
 
-	authRepo := repository.NewAuthRepository(db)
-	authService := service.NewAuthService(authRepo, rdb)
-	authController := controller.NewAuthController(authService)
+	// Setup swagger
+	docs.SwaggerInfo.Host = fmt.Sprintf("%s:%s", os.Getenv("APP_HOST"), os.Getenv("APP_PORT"))
+	app.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
-	linkRepo := repository.NewLinkRepository()
-	linkService := service.NewLinkService(linkRepo, db, cfg.BaseURL)
-	linkController := controller.NewLinkController(linkService)
+	// Setup router
+	router.InitRouter(app, db, rdb, os.Getenv("APP_BASE_URL"))
 
-	r := router.SetupRouter(&router.Controllers{
-		AuthController: authController,
-		LinkController: linkController,
-	}, rdb)
-
-	log.Printf("server running on http://localhost:%s", cfg.AppPort)
-	log.Printf("swagger docs at  http://localhost:%s/swagger/index.html", cfg.AppPort)
-
-	if err := r.Run(":" + cfg.AppPort); err != nil {
-		log.Fatalf("failed to run server: %v", err)
+	log.Printf("Starting server on %s:%s...", os.Getenv("APP_HOST"), os.Getenv("APP_PORT"))
+	if err := app.Run(fmt.Sprintf(":%s", os.Getenv("APP_PORT"))); err != nil {
+		log.Fatalf("Failed to run server: %v", err)
 	}
 }
