@@ -1,4 +1,4 @@
-# 🔗 ShortLink Backend API
+# ShortLink Backend API
 
 RESTful API untuk aplikasi URL Shortener yang dibangun menggunakan Golang, PostgreSQL, dan Redis.
 
@@ -12,7 +12,7 @@ Aplikasi ini memungkinkan pengguna untuk:
 
 ---
 
-## 🛠 Tech Stack
+## Tech Stack
 
 ### Backend
 
@@ -30,7 +30,7 @@ Aplikasi ini memungkinkan pengguna untuk:
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 shortlink-backend/
@@ -57,7 +57,7 @@ shortlink-backend/
 │
 ├── pkg/
 │
-├── docker-compose.yml
+|
 ├── redis.conf
 ├── .env.example
 ├── go.mod
@@ -67,7 +67,7 @@ shortlink-backend/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -76,7 +76,6 @@ Pastikan telah terinstall:
 - Git
 - Go 1.23+
 - Docker
-- Docker Compose
 
 Cek versi:
 
@@ -84,7 +83,6 @@ Cek versi:
 git --version
 go version
 docker --version
-docker compose version
 ```
 
 ---
@@ -121,7 +119,7 @@ Sesuaikan konfigurasi jika diperlukan.
 
 ## 4. Start PostgreSQL & Redis
 
-Project menggunakan Docker Compose untuk menjalankan:
+Project menggunakan Docker Images untuk menjalankan:
 
 - PostgreSQL
 - Redis
@@ -129,7 +127,8 @@ Project menggunakan Docker Compose untuk menjalankan:
 Jalankan:
 
 ```bash
-docker compose up -d
+docker run --name my-postgres -e POSTGRES_PASSWORD=passwordku -d -p 5432:5432 postgres
+docker run -d --name my-redis -p 6379:6379 redis
 ```
 
 Cek container:
